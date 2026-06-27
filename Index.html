@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بهرود آکادمی - ثبت رکورد شنا</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #38BDF8;
+    --sky-light: #7DD3FC;
+    --sky-dark: #0EA5E9;
+    --sky-deeper: #0284C7;
+    --sky-deep: #0369A1;
+    --bg: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-glass: rgba(255,255,255,0.95);
+    --text: #0C1A2E;
+    --text-secondary: #334155;
+    --text-light: #64748B;
+    --border: rgba(56,189,248,0.25);
+    --shadow: 0 8px 32px rgba(14,165,233,0.10);
+    --shadow-hover: 0 16px 48px rgba(14,165,233,0.20);
+    --wave1: rgba(56,189,248,0.10);
+    --wave2: rgba(14,165,233,0.06);
+    --input-bg: #F8FAFC;
+    --danger: #EF4444;
+    --success: #10B981;
+    --warning: #F59E0B;
+  }
+  [data-theme="dark"] {
+    --bg: #0A1929;
+    --bg-card: #0F2540;
+    --bg-glass: rgba(15,37,64,0.85);
+    --text: #E2F0FB;
+    --text-secondary: #94C8E8;
+    --text-light: #5B8BAD;
+    --border: rgba(56,189,248,0.15);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-hover: 0 16px 48px rgba(56,189,248,0.15);
+    --wave1: rgba(56,189,248,0.08);
+    --wave2: rgba(14,165,233,0.05);
+    --input-bg: rgba(14,37,64,0.7);
+    --bg-card-alt: #0D1F36;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.4s, color 0.4s;
+    overflow-x: hidden;
+  }
+
+  /* ===== WAVE BACKGROUND ===== */
+  .wave-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .wave-bg svg {
+    position: absolute;
+    bottom: 0;
+    width: 200%;
+    animation: waveMove 12s ease-in-out infinite alternate;
+    opacity: 0.6;
+  }
+  .wave-bg svg:nth-child(2) {
+    animation-delay: -4s;
+    animation-duration: 16s;
+    opacity: 0.35;
+    bottom: -20px;
+  }
+  .wave-bg svg:nth-child(3) {
+    animation-delay: -8s;
+    animation-duration: 20s;
+    opacity: 0.2;
+    bottom: -40px;
+  }
+  @keyframes waveMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ===== SCROLL MOTION ===== */
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .scroll-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0A1929 0%, #0C2D4F 50%, #0A1929 100%);
+    overflow: hidden;
+  }
+  .login-waves {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .login-waves .w {
+    position: absolute;
+    width: 300%;
+    bottom: 0;
+  }
+  .login-waves .w1 { animation: waveMove 10s linear infinite; opacity: 0.5; bottom: -10px; }
+  .login-waves .w2 { animation: waveMove 14s linear infinite reverse; opacity: 0.3; bottom: -30px; }
+  .login-waves .w3 { animation: waveMove 18s linear infinite; opacity: 0.15; bottom: -50px; }
+
+  .bubbles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(56,189,248,0.15);
+    animation: bubbleRise var(--dur, 8s) ease-in infinite;
+    animation-delay: var(--delay, 0s);
+    bottom: -50px;
+    width: var(--size, 20px);
+    height: var(--size, 20px);
+    left: var(--left, 50%);
+  }
+  @keyframes bubbleRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.6; }
+    100% { transform: translateY(-110vh) scale(0.5); opacity: 0; }
+  }
+
+  .login-card {
+    position: relative;
+    z-index: 10;
+    background: rgba(15,37,64,0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 28px;
+    padding: 48px 44px;
+    width: min(420px, 92vw);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: cardIn 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.85) translateY(40px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .login-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .login-logo img {
+    width: 130px;
+    height: auto;
+    filter: drop-shadow(0 0 20px rgba(56,189,248,0.4));
+    animation: logoPulse 3s ease-in-out infinite;
+  }
+  @keyframes logoPulse {
+    0%,100% { filter: drop-shadow(0 0 15px rgba(56,189,248,0.4)); }
+    50% { filter: drop-shadow(0 0 30px rgba(56,189,248,0.7)); }
+  }
+  .login-logo span {
+    color: #38BDF8;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .login-title {
+    text-align: center;
+    color: #E2F0FB;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .login-sub {
+    text-align: center;
+    color: rgba(148,200,232,0.6);
+    font-size: 13px;
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    color: #94C8E8;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(14,37,64,0.6);
+    border: 1.5px solid rgba(56,189,248,0.2);
+    border-radius: 12px;
+    color: #E2F0FB;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: #38BDF8;
+    background: rgba(14,37,64,0.85);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+  }
+  .form-group select option { background: #0F2540; }
+
+  .btn-login {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #38BDF8, #0EA5E9);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 6px 24px rgba(14,165,233,0.4);
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-login::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  .btn-login:hover::before { left: 100%; }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(14,165,233,0.5); }
+  .btn-login:active { transform: translateY(0); }
+
+  .login-error {
+    color: #EF4444;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 10px;
+    min-height: 18px;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ===== MAIN APP ===== */
+  #app { display: none; position: relative; z-index: 1; min-height: 100vh; }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 20px rgba(14,165,233,0.08);
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-logo img {
+    height: 42px;
+    width: auto;
+    filter: invert(1);
+  }
+  [data-theme="dark"] .header-logo img {
+    filter: none;
+  }
+  .header-logo-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--sky-deeper);
+    line-height: 1.2;
+  }
+  .header-logo-sub {
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 400;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ===== NAV ===== */
+  .main-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--input-bg);
+    border-radius: 12px;
+    padding: 4px;
+    border: 1px solid var(--border);
+  }
+  .nav-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    white-space: nowrap;
+  }
+  .nav-btn.active, .nav-btn:hover {
+    background: var(--sky);
+    color: white;
+    box-shadow: 0 2px 10px rgba(56,189,248,0.3);
+  }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: var(--sky); color: white; border-color: var(--sky); }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 28px 24px; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .accent { color: var(--sky); }
+  .section-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 28px;
+  }
+
+  /* ===== GLASS CARD ===== */
+  .glass-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.3s;
+  }
+  .glass-card:hover { box-shadow: var(--shadow-hover); }
+
+  /* ===== FORM GRID ===== */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form-full { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .form-group.main label {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    letter-spacing: 0.3px;
+  }
+  .form-group.main input,
+  .form-group.main select,
+  .form-group.main textarea {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s;
+    outline: none;
+  }
+  .form-group.main input:focus,
+  .form-group.main select:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.1);
+  }
+  .form-group.main select { cursor: pointer; }
+
+  /* Time grid */
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .time-label {
+    font-size: 10px;
+    text-align: center;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  /* Pool type selector */
+  .pool-selector {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .pool-opt {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--input-bg);
+  }
+  .pool-opt.selected {
+    border-color: var(--sky);
+    background: rgba(56,189,248,0.12);
+    color: var(--sky-deeper);
+    font-weight: 700;
+  }
+  .pool-opt .pool-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+
+  /* Profile pic */
+  .profile-upload {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 2px dashed var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s;
+    background: var(--input-bg);
+    position: relative;
+  }
+  .profile-upload:hover { border-color: var(--sky); background: rgba(56,189,248,0.08); }
+  .profile-upload img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-upload span { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+  .profile-upload .upload-icon { font-size: 24px; }
+
+  /* Submit btn */
+  .btn-primary {
+    padding: 13px 32px;
+    background: linear-gradient(135deg, var(--sky), var(--sky-deeper));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(14,165,233,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(14,165,233,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    padding: 11px 24px;
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-secondary:hover { border-color: var(--sky); color: var(--sky); }
+
+  .btn-danger {
+    padding: 8px 16px;
+    background: rgba(239,68,68,0.1);
+    color: var(--danger);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+  /* ===== DASHBOARD ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 768px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 480px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+
+  .stat-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle at top right, var(--sky-light), transparent 70%);
+    opacity: 0.3;
+    border-radius: 0 16px 0 60px;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .stat-icon { font-size: 24px; margin-bottom: 10px; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--sky-deeper); }
+  .stat-lbl { font-size: 11px; color: var(--text-light); margin-top: 3px; font-weight: 500; }
+
+  /* Search & filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 10px 40px 10px 14px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.25s;
+  }
+  .search-box input:focus { border-color: var(--sky); }
+  .search-box .s-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .filter-select {
+    padding: 10px 14px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .filter-select:focus { border-color: var(--sky); }
+
+  /* Record cards grid */
+  .records-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 480px) { .records-grid { grid-template-columns: 1fr; } }
+
+  .record-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+  .record-card:hover { transform: translateY(-5px) scale(1.01); box-shadow: var(--shadow-hover); }
+  .record-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--sky), var(--sky-deeper));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .record-card:hover::after { opacity: 1; }
+
+  .rc-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .rc-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--sky-light);
+    box-shadow: 0 0 12px rgba(56,189,248,0.25);
+    background: linear-gradient(135deg, var(--sky-light), var(--sky-deeper));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    color: white;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rc-info { flex: 1; min-width: 0; }
+  .rc-name { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  .rc-stroke-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(56,189,248,0.12);
+    color: var(--sky-deeper);
+    border: 1px solid rgba(56,189,248,0.2);
+    margin-bottom: 12px;
+  }
+  .rc-stroke-badge.butterfly { background: rgba(168,85,247,0.1); color: #9333EA; border-color: rgba(168,85,247,0.2); }
+  .rc-stroke-badge.breaststroke { background: rgba(16,185,129,0.1); color: #059669; border-color: rgba(16,185,129,0.2); }
+  .rc-stroke-badge.backstroke { background: rgba(245,158,11,0.1); color: #D97706; border-color: rgba(245,158,11,0.2); }
+  .rc-stroke-badge.freestyle { background: rgba(56,189,248,0.1); color: #0284C7; border-color: rgba(56,189,248,0.2); }
+
+  .rc-time {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--sky-deeper);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .rc-time small { font-size: 14px; font-weight: 400; color: var(--text-light); }
+
+  .rc-details {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .rc-detail { font-size: 11px; color: var(--text-light); }
+  .rc-detail strong { color: var(--text-secondary); display: block; font-size: 12px; }
+
+  .rc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .rank-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .rank-badge.gold { background: linear-gradient(135deg,#FFD700,#FFA500); color: white; box-shadow: 0 2px 8px rgba(255,165,0,0.4); }
+  .rank-badge.silver { background: linear-gradient(135deg,#C0C0C0,#A0A0A0); color: white; }
+  .rank-badge.bronze { background: linear-gradient(135deg,#CD7F32,#A0522D); color: white; }
+  .rank-badge.other { background: var(--input-bg); color: var(--text-light); border: 1px solid var(--border); font-size: 10px; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+  .empty-state .e-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; }
+
+  /* ===== LEADERBOARD ===== */
+  .leader-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .leader-table th {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .leader-table td {
+    padding: 14px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .leader-table tr:hover td { background: rgba(56,189,248,0.04); }
+  .leader-table tr:last-child td { border-bottom: none; }
+
+  .leader-avatar-small {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--sky-light), var(--sky-deeper));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+
+  /* ===== CHART SECTION ===== */
+  .chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+  }
+
+  /* ===== EXPORT ACTIONS ===== */
+  .export-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .btn-export {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-export:hover { border-color: var(--sky); color: var(--sky); background: rgba(56,189,248,0.06); }
+  .btn-export .e-icon { font-size: 16px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 32px;
+    width: min(540px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--danger); color: white; }
+
+  /* ===== SUCCESS TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: linear-gradient(135deg, var(--sky-deeper), var(--sky-deep));
+    color: white;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 32px rgba(14,165,233,0.4);
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== PROGRESS INDICATOR ===== */
+  .personal-best-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: white;
+    margin-right: 8px;
+  }
+
+  /* ===== RESPONSIVE HEADER ===== */
+  @media (max-width: 768px) {
+    .main-nav { gap: 2px; }
+    .nav-btn { padding: 6px 10px; font-size: 11px; }
+    .app-header { padding: 0 14px; }
+    .page { padding: 18px 14px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .main-nav .nav-btn .nav-txt { display: none; }
+  }
+
+  /* ===== SCROLL DOTS ===== */
+  .scroll-indicator {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .scroll-indicator.visible { opacity: 1; }
+  .scroll-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s;
+  }
+  .scroll-dot.active { background: var(--sky); transform: scale(1.5); }
+
+  /* Input number no spinners */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .disabled-select { opacity: 0.5; pointer-events: none; }
+
+  /* inline logo SVG fallback */
+  .logo-svg-inline { width: 130px; }
+</style>
+</head>
+<body>
+
+<!-- WAVE BACKGROUND -->
+<div class="wave-bg">
+  <svg viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path fill="var(--wave1)" d="M0,64 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z"/>
+  </svg>
+  <svg viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path fill="var(--wave2)" d="M0,40 C360,90 720,10 1080,50 C1260,70 1380,30 1440,40 L1440,120 L0,120 Z"/>
+  </svg>
+  <svg viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path fill="rgba(56,189,248,0.06)" d="M0,80 C180,30 360,90 540,60 C720,30 900,90 1080,70 C1260,50 1380,80 1440,60 L1440,120 L0,120 Z"/>
+  </svg>
+</div>
+
+<!-- =================== LOGIN PAGE =================== -->
+<div id="loginPage">
+  <div class="login-waves">
+    <svg class="w w1" viewBox="0 0 1440 120"><path fill="rgba(56,189,248,0.2)" d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z"/></svg>
+    <svg class="w w2" viewBox="0 0 1440 120"><path fill="rgba(14,165,233,0.15)" d="M0,40 C360,90 720,10 1080,50 C1260,70 1380,30 1440,40 L1440,120 L0,120 Z"/></svg>
+    <svg class="w w3" viewBox="0 0 1440 120"><path fill="rgba(2,132,199,0.1)" d="M0,80 C180,30 360,90 540,60 C720,30 900,90 1080,70 C1260,50 1380,80 1440,60 L1440,120 L0,120 Z"/></svg>
+  </div>
+
+  <div class="bubbles" id="bubblesContainer"></div>
+
+  <div class="login-card">
+    <div class="login-logo">
+      <img id="loginLogo" src="" alt="Behrod Academy" style="width:130px;height:auto;">
+      <span>BEHROD ACADEMY</span>
+    </div>
+    <div class="login-title">سیستم ثبت رکورد شنا</div>
+    <div class="login-sub">ورود به پنل مدیریت رکوردها</div>
+
+    <div class="form-group">
+      <label>نام کاربری</label>
+      <input type="text" id="loginUser" placeholder="نام خود را وارد کنید" autocomplete="username" dir="rtl">
+    </div>
+    <div class="form-group">
+      <label>رمز عبور</label>
+      <div style="position:relative;">
+        <input type="password" id="loginPass" placeholder="••••••••••••" autocomplete="current-password" style="padding-left:44px;">
+        <button type="button" onclick="togglePassVisibility()" id="eyeBtn" style="
+          position:absolute; left:12px; top:50%; transform:translateY(-50%);
+          background:none; border:none; cursor:pointer; padding:4px;
+          color:rgba(148,200,232,0.6); font-size:18px; line-height:1;
+          transition:color 0.2s; display:flex; align-items:center;
+        " title="نمایش/پنهان رمز">
+          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">ورود به سیستم 🏊</button>
+
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- =================== MAIN APP =================== -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-logo">
+      <img id="headerLogo" src="" alt="Behrod" onerror="this.style.display='none'; document.getElementById('headerLogoFallback').style.display='flex'">
+      <div id="headerLogoFallback" style="display:none; width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#38BDF8,#0284C7); align-items:center; justify-content:center; color:white; font-weight:800; font-size:16px;">B</div>
+      <div>
+        <div class="header-logo-text">بهرود آکادمی</div>
+        <div class="header-logo-sub">سیستم ثبت رکورد</div>
+      </div>
+    </div>
+
+    <nav class="main-nav">
+      <button class="nav-btn active" onclick="showPage('dashboard', this)">🏆 <span class="nav-txt">داشبورد</span></button>
+      <button class="nav-btn" onclick="showPage('addRecord', this)">➕ <span class="nav-txt">ثبت رکورد</span></button>
+      <button class="nav-btn" onclick="showPage('leaderboard', this)">🥇 <span class="nav-txt">رتبه‌بندی</span></button>
+      <button class="nav-btn" onclick="showPage('charts', this)">📊 <span class="nav-txt">نمودار</span></button>
+      <button class="nav-btn" onclick="showPage('group', this)">👥 <span class="nav-txt">ثبت گروهی</span></button>
+      <button class="nav-btn" onclick="showPage('timer', this)">⏱️ <span class="nav-txt">زمان‌گیر</span></button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleTheme()" title="تغییر تم" id="themeBtn">🌙</button>
+      <button class="icon-btn" onclick="doLogout()" title="خروج">🚪</button>
+    </div>
+  </header>
+
+  <!-- ===== DASHBOARD PAGE ===== -->
+  <section class="page active" id="pageDashboard">
+
+    <div class="scroll-reveal">
+      <div class="section-title">🏊 داشبورد <span class="accent">رکوردها</span></div>
+      <div class="section-sub">نمایش و مدیریت همه رکوردهای ثبت‌شده</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row scroll-reveal">
+      <div class="stat-card">
+        <div class="stat-icon">🏊</div>
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-lbl">کل رکوردها</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-num" id="statSwimmers">0</div>
+        <div class="stat-lbl">شناگران</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-num" id="statFastest">-</div>
+        <div class="stat-lbl">سریع‌ترین رکورد</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-num" id="statToday">0</div>
+        <div class="stat-lbl">رکورد امروز</div>
+      </div>
+    </div>
+
+    <!-- Export row -->
+    <div class="export-row scroll-reveal">
+      <button class="btn-export" onclick="exportPDF()"><span class="e-icon">📄</span> خروجی PDF</button>
+      <button class="btn-export" onclick="exportExcel()"><span class="e-icon">📊</span> خروجی Excel</button>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar scroll-reveal">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="جستجوی نام شناگر..." oninput="renderRecords()">
+        <span class="s-icon">🔍</span>
+      </div>
+      <select class="filter-select" id="filterStroke" onchange="renderRecords()">
+        <option value="">همه رشته‌ها</option>
+        <option value="freestyle">کرال سینه</option>
+        <option value="backstroke">کرال پشت</option>
+        <option value="breaststroke">قورباغه</option>
+        <option value="butterfly">پروانه</option>
+      </select>
+      <select class="filter-select" id="filterPool" onchange="renderRecords()">
+        <option value="">همه استخرها</option>
+        <option value="short">مسافت کوتاه (۲۵م)</option>
+        <option value="long">مسافت بلند (۵۰م)</option>
+      </select>
+      <select class="filter-select" id="sortBy" onchange="renderRecords()">
+        <option value="newest">جدیدترین</option>
+        <option value="fastest">سریع‌ترین</option>
+        <option value="distance">مسافت</option>
+        <option value="stroke">رشته</option>
+      </select>
+    </div>
+
+    <!-- Records grid -->
+    <div class="records-grid scroll-reveal" id="recordsGrid">
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="e-icon">🏊</div>
+        <p>هنوز رکوردی ثبت نشده است.<br>اولین رکورد را ثبت کنید!</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== ADD RECORD PAGE ===== -->
+  <section class="page" id="pageAddRecord">
+    <div class="scroll-reveal">
+      <div class="section-title">➕ ثبت <span class="accent">رکورد جدید</span></div>
+      <div class="section-sub">همه فیلدها به‌جز نام شناگر اختیاری هستند</div>
+    </div>
+
+    <div class="glass-card scroll-reveal">
+      <div class="form-grid" id="recordForm">
+
+        <!-- Profile + Name row -->
+        <div style="display:flex; align-items:center; gap:20px;" class="form-full">
+          <div class="profile-upload" id="profileUploadBtn" onclick="document.getElementById('profileInput').click()">
+            <img id="profilePreview" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:50%;">
+            <div id="profilePlaceholder">
+              <span class="upload-icon">📷</span>
+              <span>عکس</span>
+            </div>
+          </div>
+          <input type="file" id="profileInput" accept="image/*" style="display:none" onchange="previewProfile(this)">
+          <div style="flex:1;">
+            <div class="form-group main">
+              <label>نام شناگر <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="f_name" placeholder="نام و نام‌خانوادگی" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Height & Weight -->
+        <div class="form-group main">
+          <label>قد (سانتی‌متر)</label>
+          <input type="number" id="f_height" placeholder="مثلاً ۱۸۰">
+        </div>
+        <div class="form-group main">
+          <label>وزن (کیلوگرم)</label>
+          <input type="number" id="f_weight" placeholder="مثلاً ۷۵">
+        </div>
+
+        <!-- Stroke -->
+        <div class="form-group main">
+          <label>رشته شنا</label>
+          <select id="f_stroke" onchange="updateDistanceOptions()">
+            <option value="freestyle">🏊 کرال سینه</option>
+            <option value="backstroke">🔄 کرال پشت</option>
+            <option value="breaststroke">🐸 قورباغه</option>
+            <option value="butterfly">🦋 پروانه</option>
+          </select>
+        </div>
+
+        <!-- Pool type -->
+        <div class="form-group main">
+          <label>نوع استخر</label>
+          <div class="pool-selector">
+            <div class="pool-opt selected" id="poolShort" onclick="selectPool('short')">
+              <span class="pool-icon">🏊</span>
+              مسافت کوتاه<br><small style="font-size:10px; color:inherit">استخر ۲۵ متر</small>
+            </div>
+            <div class="pool-opt" id="poolLong" onclick="selectPool('long')">
+              <span class="pool-icon">🌊</span>
+              مسافت بلند<br><small style="font-size:10px; color:inherit">استخر ۵۰ متر</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distance -->
+        <div class="form-group main">
+          <label>مسافت (متر)</label>
+          <select id="f_distance">
+            <option value="50">۵۰ متر</option>
+            <option value="100">۱۰۰ متر</option>
+            <option value="200">۲۰۰ متر</option>
+            <option value="400">۴۰۰ متر</option>
+            <option value="800">۸۰۰ متر</option>
+            <option value="1500">۱۵۰۰ متر</option>
+          </select>
+        </div>
+
+        <!-- Time -->
+        <div class="form-group main">
+          <label>زمان رکورد</label>
+          <div class="time-grid">
+            <div>
+              <input type="number" id="f_min" placeholder="۰" min="0" max="99">
+              <div class="time-label">دقیقه</div>
+            </div>
+            <div>
+              <input type="number" id="f_sec" placeholder="۰۰" min="0" max="59">
+              <div class="time-label">ثانیه</div>
+            </div>
+            <div>
+              <input type="number" id="f_ms" placeholder="۰۰" min="0" max="99">
+              <div class="time-label">صدم</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group main">
+          <label>تاریخ شمسی</label>
+          <input type="text" id="f_date" placeholder="مثلاً ۱۴۰۴/۰۱/۱۵" dir="ltr">
+        </div>
+
+        <!-- Location -->
+        <div class="form-group main form-full">
+          <label>مکان رکورد</label>
+          <input type="text" id="f_location" placeholder="مثلاً استخر آزادی تهران">
+        </div>
+
+        <!-- Submit -->
+        <div class="form-full" style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+          <button class="btn-secondary" onclick="clearForm()">پاک کردن</button>
+          <button class="btn-primary" onclick="saveRecord()">💾 ذخیره رکورد</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LEADERBOARD PAGE ===== -->
+  <section class="page" id="pageLeaderboard">
+    <div class="scroll-reveal">
+      <div class="section-title">🥇 رتبه‌بندی <span class="accent">سریع‌ترین</span></div>
+      <div class="section-sub">برترین رکوردها بر اساس رشته و مسافت</div>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-bottom:20px;" class="scroll-reveal">
+      <select class="filter-select" id="lbStroke" onchange="renderLeaderboard()">
+        <option value="freestyle">کرال سینه</option>
+        <option value="backstroke">کرال پشت</option>
+        <option value="breaststroke">قورباغه</option>
+        <option value="butterfly">پروانه</option>
+      </select>
+      <select class="filter-select" id="lbDistance" onchange="renderLeaderboard()">
+        <option value="50">۵۰ متر</option>
+        <option value="100">۱۰۰ متر</option>
+        <option value="200">۲۰۰ متر</option>
+        <option value="400">۴۰۰ متر</option>
+        <option value="800">۸۰۰ متر</option>
+        <option value="1500">۱۵۰۰ متر</option>
+      </select>
+      <select class="filter-select" id="lbPool" onchange="renderLeaderboard()">
+        <option value="short">مسافت کوتاه (۲۵م)</option>
+        <option value="long">مسافت بلند (۵۰م)</option>
+      </select>
+    </div>
+
+    <div class="glass-card scroll-reveal">
+      <table class="leader-table" id="leaderTable">
+        <thead>
+          <tr>
+            <th>رتبه</th>
+            <th>شناگر</th>
+            <th>زمان</th>
+            <th>تاریخ</th>
+            <th>مکان</th>
+          </tr>
+        </thead>
+        <tbody id="leaderTableBody">
+          <tr><td colspan="5" style="text-align:center; color:var(--text-light); padding:40px">رکوردی یافت نشد</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== CHARTS PAGE ===== -->
+  <section class="page" id="pageCharts">
+    <div class="scroll-reveal">
+      <div class="section-title">📊 نمودار <span class="accent">پیشرفت</span></div>
+      <div class="section-sub">تحلیل و مقایسه رکوردها</div>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-bottom:20px;" class="scroll-reveal">
+      <select class="filter-select" id="chartSwimmer" onchange="renderCharts()">
+        <option value="">انتخاب شناگر</option>
+      </select>
+      <select class="filter-select" id="chartStroke" onchange="renderCharts()">
+        <option value="freestyle">کرال سینه</option>
+        <option value="backstroke">کرال پشت</option>
+        <option value="breaststroke">قورباغه</option>
+        <option value="butterfly">پروانه</option>
+      </select>
+    </div>
+
+    <div class="glass-card scroll-reveal" style="margin-bottom:24px;">
+      <div class="section-title" style="font-size:15px; margin-bottom:16px;">نمودار پیشرفت زمان</div>
+      <div class="chart-container">
+        <canvas id="progressChart"></canvas>
+      </div>
+    </div>
+
+    <div class="glass-card scroll-reveal">
+      <div class="section-title" style="font-size:15px; margin-bottom:16px;">مقایسه رشته‌ها</div>
+      <div class="chart-container">
+        <canvas id="strokeChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== TIMER PAGE ===== -->
+  <section class="page" id="pageTimer">
+    <div class="scroll-reveal">
+      <div class="section-title">⏱️ زمان‌گیر <span class="accent">حرفه‌ای</span></div>
+      <div class="section-sub">زمان‌گیری دقیق برای تمرین و مسابقه</div>
+    </div>
+
+    <!-- Main Timer Display -->
+    <div class="glass-card scroll-reveal" style="text-align:center; margin-bottom:24px;">
+      <div id="timerDisplay" style="
+        font-size: clamp(52px,12vw,96px);
+        font-weight: 900;
+        color: var(--sky-deeper);
+        letter-spacing: -2px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+        margin: 20px 0 8px;
+        font-family: 'Vazirmatn', monospace;
+      ">00:00:00</div>
+      <div style="font-size:13px; color:var(--text-light); margin-bottom:28px;">دقیقه : ثانیه : صدم</div>
+
+      <!-- Buttons -->
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:8px;">
+        <button id="btnStart" onclick="timerStart()" style="
+          padding:16px 36px; border-radius:16px; border:none; cursor:pointer;
+          background:linear-gradient(135deg,#38BDF8,#0284C7); color:white;
+          font-family:'Vazirmatn',sans-serif; font-size:16px; font-weight:800;
+          box-shadow:0 6px 24px rgba(14,165,233,0.4); transition:all 0.3s;
+          min-width:120px;
+        ">▶ شروع</button>
+
+        <button id="btnStop" onclick="timerStop()" disabled style="
+          padding:16px 36px; border-radius:16px; border:none; cursor:pointer;
+          background:rgba(239,68,68,0.12); color:#EF4444;
+          border:2px solid rgba(239,68,68,0.3);
+          font-family:'Vazirmatn',sans-serif; font-size:16px; font-weight:800;
+          transition:all 0.3s; min-width:120px; opacity:0.4;
+        ">⏹ توقف</button>
+
+        <button id="btnLap" onclick="timerLap()" disabled style="
+          padding:16px 36px; border-radius:16px; border:none; cursor:pointer;
+          background:rgba(245,158,11,0.12); color:#D97706;
+          border:2px solid rgba(245,158,11,0.3);
+          font-family:'Vazirmatn',sans-serif; font-size:16px; font-weight:800;
+          transition:all 0.3s; min-width:120px; opacity:0.4;
+        ">🏁 لپ</button>
+
+        <button id="btnResume" onclick="timerResume()" style="display:none; 
+          padding:16px 36px; border-radius:16px; border:none; cursor:pointer;
+          background:rgba(16,185,129,0.12); color:#059669;
+          border:2px solid rgba(16,185,129,0.3);
+          font-family:'Vazirmatn',sans-serif; font-size:16px; font-weight:800;
+          transition:all 0.3s; min-width:120px;
+        ">▶▶ ادامه</button>
+
+        <button id="btnReset" onclick="timerReset()" style="
+          padding:16px 36px; border-radius:16px; border:none; cursor:pointer;
+          background:var(--input-bg); color:var(--text-secondary);
+          border:2px solid var(--border);
+          font-family:'Vazirmatn',sans-serif; font-size:16px; font-weight:800;
+          transition:all 0.3s; min-width:120px;
+        ">↺ ریست</button>
+      </div>
+
+      <!-- Status -->
+      <div id="timerStatus" style="
+        font-size:12px; color:var(--text-light);
+        margin-top:16px; height:20px; font-weight:500;
+      "></div>
+    </div>
+
+    <!-- Laps -->
+    <div class="glass-card scroll-reveal" id="lapsSection" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <div class="section-title" style="font-size:15px; margin-bottom:0;">🏁 لپ‌ها</div>
+        <button onclick="clearLaps()" style="
+          padding:6px 14px; border-radius:8px; border:1px solid var(--border);
+          background:var(--input-bg); color:var(--text-light);
+          font-family:'Vazirmatn',sans-serif; font-size:12px; cursor:pointer;
+        ">پاک کردن</button>
+      </div>
+      <div id="lapsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </section>
+
+
+
+
+  <!-- ===== GROUP RECORD PAGE ===== -->
+  <section class="page" id="pageGroup">
+    <div class="scroll-reveal">
+      <div class="section-title">👥 ثبت <span class="accent">گروهی</span></div>
+      <div class="section-sub">۳ مرحله: تنظیمات ← زمان‌گیری ← ثبت نهایی</div>
+    </div>
+
+    <!-- STEPS INDICATOR -->
+    <div class="scroll-reveal" style="display:flex;gap:0;margin-bottom:28px;background:var(--input-bg);border-radius:14px;padding:4px;border:1px solid var(--border);">
+      <div id="gstep1ind" style="flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:linear-gradient(135deg,#38BDF8,#0284C7);color:white;font-size:12px;font-weight:700;transition:all 0.3s;">
+        ۱ تنظیمات
+      </div>
+      <div id="gstep2ind" style="flex:1;text-align:center;padding:10px 6px;border-radius:10px;color:var(--text-light);font-size:12px;font-weight:600;transition:all 0.3s;">
+        ۲ زمان‌گیری
+      </div>
+      <div id="gstep3ind" style="flex:1;text-align:center;padding:10px 6px;border-radius:10px;color:var(--text-light);font-size:12px;font-weight:600;transition:all 0.3s;">
+        ۳ ثبت نهایی
+      </div>
+    </div>
+
+    <!-- STEP 1: SETUP -->
+    <div id="gStep1" class="scroll-reveal">
+      <div class="glass-card" style="margin-bottom:20px;">
+        <div style="font-size:14px;font-weight:700;color:var(--sky-deeper);margin-bottom:18px;">⚙️ مشخصات گروه</div>
+        <div class="form-grid">
+          <div class="form-group main">
+            <label>تعداد شناگران</label>
+            <input type="number" id="g_count" min="1" max="50" placeholder="مثلاً ۸">
+          </div>
+          <div class="form-group main">
+            <label>رشته شنا</label>
+            <select id="g_stroke" onchange="updateGroupDistance()">
+              <option value="freestyle">🏊 کرال سینه</option>
+              <option value="backstroke">🔄 کرال پشت</option>
+              <option value="breaststroke">🐸 قورباغه</option>
+              <option value="butterfly">🦋 پروانه</option>
+            </select>
+          </div>
+          <div class="form-group main">
+            <label>نوع استخر</label>
+            <div style="display:flex;gap:10px;">
+              <div id="g_poolShort" class="pool-opt selected" onclick="selectGroupPool('short')" style="flex:1;padding:10px;border-radius:10px;text-align:center;cursor:pointer;font-size:12px;">
+                🏊 کوتاه<br><small>۲۵ متر</small>
+              </div>
+              <div id="g_poolLong" class="pool-opt" onclick="selectGroupPool('long')" style="flex:1;padding:10px;border-radius:10px;text-align:center;cursor:pointer;font-size:12px;">
+                🌊 بلند<br><small>۵۰ متر</small>
+              </div>
+            </div>
+          </div>
+          <div class="form-group main">
+            <label>مسافت</label>
+            <select id="g_distance">
+              <option value="50">۵۰ متر</option>
+              <option value="100">۱۰۰ متر</option>
+              <option value="200">۲۰۰ متر</option>
+              <option value="400">۴۰۰ متر</option>
+              <option value="800">۸۰۰ متر</option>
+              <option value="1500">۱۵۰۰ متر</option>
+            </select>
+          </div>
+          <div class="form-group main">
+            <label>تاریخ شمسی</label>
+            <input type="text" id="g_date" dir="ltr">
+          </div>
+          <div class="form-group main">
+            <label>مکان</label>
+            <input type="text" id="g_location" placeholder="مثلاً استخر آزادی">
+          </div>
+        </div>
+      </div>
+
+      <!-- Name inputs - generated dynamically -->
+      <div class="glass-card" id="gNamesCard" style="display:none;margin-bottom:20px;">
+        <div style="font-size:14px;font-weight:700;color:var(--sky-deeper);margin-bottom:16px;">📝 نام شناگران</div>
+        <div id="gNamesList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn-primary" onclick="gGoToStep2()">رفتن به زمان‌گیری ⏱️</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: TIMER PER SWIMMER -->
+    <div id="gStep2" style="display:none;">
+      <!-- Info bar -->
+      <div id="gTimerInfoBar" class="glass-card scroll-reveal" style="margin-bottom:20px;background:linear-gradient(135deg,rgba(56,189,248,0.1),rgba(14,165,233,0.05));border-color:rgba(56,189,248,0.3);text-align:center;"></div>
+
+      <!-- Timer display -->
+      <div class="glass-card scroll-reveal" style="text-align:center;margin-bottom:20px;">
+        <div id="gCurrentSwimmerName" style="font-size:16px;font-weight:700;color:var(--sky-deeper);margin-bottom:4px;"></div>
+        <div id="gSwimmerCounter" style="font-size:12px;color:var(--text-light);margin-bottom:16px;"></div>
+        <div id="gTimerDisplay" style="
+          font-size:clamp(56px,14vw,100px);font-weight:900;
+          color:var(--sky-deeper);letter-spacing:-2px;line-height:1;
+          font-variant-numeric:tabular-nums;direction:ltr;
+          margin:0 0 8px;font-family:'Vazirmatn',monospace;
+        ">00:00:00</div>
+        <div style="font-size:12px;color:var(--text-light);margin-bottom:24px;">دقیقه : ثانیه : صدم</div>
+
+        <!-- Timer controls -->
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+          <button id="gBtnStart" onclick="gTimerStart()" style="padding:14px 28px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,#38BDF8,#0284C7);color:white;font-family:'Vazirmatn',sans-serif;font-size:15px;font-weight:800;box-shadow:0 6px 20px rgba(14,165,233,0.35);transition:all 0.3s;min-width:110px;">▶ شروع</button>
+          <button id="gBtnLap" onclick="gLap()" disabled style="padding:14px 28px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,#F59E0B,#D97706);color:white;font-family:'Vazirmatn',sans-serif;font-size:15px;font-weight:800;box-shadow:0 6px 20px rgba(245,158,11,0.35);transition:all 0.3s;min-width:110px;opacity:0.4;">🏁 لپ</button>
+          <button id="gBtnReset" onclick="gTimerReset()" style="padding:14px 28px;border-radius:14px;border:2px solid var(--border);cursor:pointer;background:var(--input-bg);color:var(--text-secondary);font-family:'Vazirmatn',sans-serif;font-size:15px;font-weight:800;transition:all 0.3s;min-width:110px;">↺ ریست</button>
+        </div>
+        <div id="gLapStatus" style="font-size:12px;color:var(--text-light);min-height:18px;margin-bottom:8px;"></div>
+      </div>
+
+      <!-- Recorded so far -->
+      <div class="glass-card scroll-reveal" id="gRecordedList" style="display:none;">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;">⏱️ زمان‌های ثبت‌شده</div>
+        <div id="gRecordedItems" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:space-between;margin-top:20px;">
+        <button class="btn-secondary" onclick="gGoToStep1()">← برگشت</button>
+        <button id="gBtnToStep3" class="btn-primary" onclick="gGoToStep3()" style="opacity:0.4;pointer-events:none;">رفتن به ثبت نهایی ✍️</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: FINAL REGISTRATION -->
+    <div id="gStep3" style="display:none;">
+      <div class="glass-card scroll-reveal" style="margin-bottom:20px;background:linear-gradient(135deg,rgba(56,189,248,0.08),rgba(14,165,233,0.04));border-color:rgba(56,189,248,0.3);">
+        <div style="font-size:13px;color:var(--text-secondary);">روی دکمه <strong style="color:var(--sky-deeper)">ثبت نهایی</strong> کنار هر شناگر کلیک کن تا رکوردش در سیستم ذخیره بشه.</div>
+      </div>
+      <div id="gFinalList" style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;"></div>
+      <div style="display:flex;gap:12px;justify-content:space-between;">
+        <button class="btn-secondary" onclick="gGoToStep2()">← برگشت به زمان‌گیری</button>
+        <button class="btn-secondary" onclick="gResetAll()">↺ شروع مجدد</button>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /app -->
+
+<!-- ===== EDIT MODAL ===== -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-title">
+      ✏️ ویرایش رکورد
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <input type="hidden" id="edit_id">
+      <div class="form-group main">
+        <label>نام شناگر</label>
+        <input type="text" id="edit_name">
+      </div>
+      <div class="form-group main">
+        <label>رشته</label>
+        <select id="edit_stroke">
+          <option value="freestyle">کرال سینه</option>
+          <option value="backstroke">کرال پشت</option>
+          <option value="breaststroke">قورباغه</option>
+          <option value="butterfly">پروانه</option>
+        </select>
+      </div>
+      <div class="form-group main">
+        <label>استخر</label>
+        <select id="edit_pool">
+          <option value="short">مسافت کوتاه (۲۵م)</option>
+          <option value="long">مسافت بلند (۵۰م)</option>
+        </select>
+      </div>
+      <div class="form-group main">
+        <label>مسافت (متر)</label>
+        <select id="edit_distance">
+          <option value="50">۵۰</option>
+          <option value="100">۱۰۰</option>
+          <option value="200">۲۰۰</option>
+          <option value="400">۴۰۰</option>
+          <option value="800">۸۰۰</option>
+          <option value="1500">۱۵۰۰</option>
+        </select>
+      </div>
+      <div class="form-group main">
+        <label>زمان</label>
+        <div class="time-grid">
+          <div><input type="number" id="edit_min" placeholder="۰"><div class="time-label">دقیقه</div></div>
+          <div><input type="number" id="edit_sec" placeholder="۰۰"><div class="time-label">ثانیه</div></div>
+          <div><input type="number" id="edit_ms" placeholder="۰۰"><div class="time-label">صدم</div></div>
+        </div>
+      </div>
+      <div class="form-group main">
+        <label>تاریخ شمسی</label>
+        <input type="text" id="edit_date" dir="ltr">
+      </div>
+      <div class="form-group main form-full">
+        <label>مکان</label>
+        <input type="text" id="edit_location">
+      </div>
+      <div class="form-group main">
+        <label>قد</label>
+        <input type="number" id="edit_height">
+      </div>
+      <div class="form-group main">
+        <label>وزن</label>
+        <input type="number" id="edit_weight">
+      </div>
+      <div class="form-full" style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+        <button class="btn-secondary" onclick="closeEditModal()">انصراف</button>
+        <button class="btn-primary" onclick="saveEdit()">💾 ذخیره</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SCROLL INDICATOR -->
+<div class="scroll-indicator" id="scrollIndicator">
+  <div class="scroll-dot active"></div>
+  <div class="scroll-dot"></div>
+  <div class="scroll-dot"></div>
+</div>
+
+<script>
+// ============================================================
+//  BEHROD ACADEMY - SWIMMING RECORD SYSTEM
+// ============================================================
+
+const LOGO_BASE64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgBVf1WGAAD//gAQTGF2YzU4LjU0LjEwMAD/2wBDAAgSEhUSFRgYGBgYGB0bHR4eHh0dHR0eHh4gICAmJiYgICAeHiAgJCQmJikqKScnJicqKi0tLTY2MzM/P0FNTV3/xACGAAEAAgIDAQAAAAAAAAAAAAAAAQgCBwQGBQMBAQEBAAAAAAAAAAAAAAAAAAABAhABAAIBAwAGBQoEBQMDBAMBAAECAwURBEEhBjESUZGBcSJhQhQTwdGhkiNSMnLhQ1MWgrHwYkQVovEzNCRjVDXSwrIlEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgFAAX2AwEiAAIRAAMRAP/aAAwDAQACEQMRAD8Ar+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//Z'; // will be set if image loads
+const PASSWORD = 'behrod.swimclub';
+const STORAGE_KEY = 'behrod_records';
+const USER_KEY = 'behrod_last_user';
+const THEME_KEY = 'behrod_theme';
+
+let records = [];
+let currentProfileData = null;
+let progressChartInst = null;
+let strokeChartInst = null;
+let currentPoolType = 'short';
+let editingId = null;
+
+// ---- INIT ----
+window.onload = function() {
+  // Restore last user
+  const lastUser = localStorage.getItem(USER_KEY);
+  if (lastUser) document.getElementById('loginUser').value = lastUser;
+
+  // Theme
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeBtn').textContent = '☀️';
+  }
+
+  // Load logo - embed directly from the visible image
+  setLogoFromFile();
+
+  // Generate bubbles
+  generateBubbles();
+
+  // Load records
+  loadRecords();
+
+  // Set default Shamsi date
+  document.getElementById('f_date').value = getShamsiToday();
+
+  // Enter key on password
+  document.getElementById('loginPass').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  // Scroll reveal
+  setupScrollReveal();
+};
+
+function setLogoFromFile() {
+  document.getElementById('loginLogo').src = LOGO_BASE64;
+  document.getElementById('headerLogo').src = LOGO_BASE64;
+}
+
+function generateBubbles() {
+  const container = document.getElementById('bubblesContainer');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 8 + Math.random() * 24;
+    b.style.setProperty('--size', size + 'px');
+    b.style.setProperty('--left', (Math.random() * 100) + '%');
+    b.style.setProperty('--dur', (6 + Math.random() * 12) + 's');
+    b.style.setProperty('--delay', (Math.random() * 8) + 's');
+    container.appendChild(b);
+  }
+}
+
+// ---- THEME ----
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('themeBtn').textContent = '🌙';
+    localStorage.setItem(THEME_KEY, 'light');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeBtn').textContent = '☀️';
+    localStorage.setItem(THEME_KEY, 'dark');
+  }
+  // Re-render charts with new colors
+  setTimeout(renderCharts, 100);
+}
+
+// ---- LOGIN ----
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value
+    .trim()
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\u06D4/g, '.')
+    .replace(/\uFF0E/g, '.');
+  const errEl = document.getElementById('loginError');
+
+  if (!user) {
+    errEl.textContent = '\u0644\u0637\u0641\u0627\u064b \u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0631\u0627 \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F';
+    errEl.style.animation = 'none';
+    setTimeout(() => errEl.style.animation = 'shake 0.4s ease', 10);
+    return;
+  }
+  if (pass !== PASSWORD) {
+    errEl.textContent = '\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0627\u0634\u062A\u0628\u0627\u0647 \u0627\u0633\u062A \u2014 \u0631\u0645\u0632: behrod.swimclub';
+    errEl.style.animation = 'none';
+    setTimeout(() => errEl.style.animation = 'shake 0.4s ease', 10);
+    document.getElementById('loginPass').value = '';
+    return;
+  }
+
+  localStorage.setItem(USER_KEY, user);
+  errEl.textContent = '';
+
+  // Transition
+  const loginPage = document.getElementById('loginPage');
+  loginPage.style.transition = 'opacity 0.5s, transform 0.5s';
+  loginPage.style.opacity = '0';
+  loginPage.style.transform = 'scale(1.05)';
+  setTimeout(() => {
+    loginPage.style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    renderRecords();
+    updateStats();
+    populateChartSwimmers();
+    renderCharts();
+  }, 500);
+}
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  const loginPage = document.getElementById('loginPage');
+  loginPage.style.display = 'flex';
+  loginPage.style.opacity = '0';
+  loginPage.style.transform = 'scale(0.95)';
+  setTimeout(() => {
+    loginPage.style.transition = 'opacity 0.4s, transform 0.4s';
+    loginPage.style.opacity = '1';
+    loginPage.style.transform = 'scale(1)';
+  }, 10);
+  document.getElementById('loginPass').value = '';
+}
+
+// ---- NAVIGATION ----
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page' + capitalize(name)).classList.add('active');
+  btn.classList.add('active');
+
+  if (name === 'leaderboard') renderLeaderboard();
+  if (name === 'charts') { populateChartSwimmers(); renderCharts(); }
+  if (name === 'dashboard') { renderRecords(); updateStats(); }
+  if (name === 'group') {
+    const dateEl = document.getElementById('g_date');
+    if (dateEl && !dateEl.value) dateEl.value = getShamsiToday();
+    updateGroupDistance();
+    const countEl = document.getElementById('g_count');
+    if (countEl && !countEl.oninput) countEl.oninput = gBuildNameInputs;
+  }
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ---- STORAGE ----
+function loadRecords() {
+  try {
+    records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch { records = []; }
+}
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+// ---- POOL / DISTANCE ----
+function selectPool(type) {
+  currentPoolType = type;
+  document.getElementById('poolShort').classList.toggle('selected', type === 'short');
+  document.getElementById('poolLong').
